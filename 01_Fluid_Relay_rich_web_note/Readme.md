@@ -3,7 +3,10 @@
 Azure Fluid Relay を使った、OneNote / Microsoft Loop 風の共同編集 Web ノートアプリです。
 複数ユーザーが同じノートをリアルタイムで編集でき、他人のカーソル位置も表示されます。
 
-> 学習用サンプル。永続化なし（Fluid Relay 側のセッションは残りますが、ノート一覧のインデックスはサーバーメモリに保持しているため、App Service 再起動でリセットされます）。
+> 学習用サンプルのため、永続化なしで実装しています。Fluid Relay 側のセッションは残りますが、ノート一覧のインデックスはサーバーメモリに保持しているため、App Service 再起動でリセットされます。
+
+![動作サンプル](data/sample_gif.gif)
+
 
 ---
 
@@ -70,7 +73,6 @@ Azure Fluid Relay を使った、OneNote / Microsoft Loop 風の共同編集 Web
 | **Azure App Service** (Linux, カスタムコンテナ対応) | アプリのホスティング |
 | **Azure Container Registry (ACR)** | コンテナイメージの保存先 |
 
-> **重要**: App Service Plan が **F1 (Free)** の場合、Linux カスタムコンテナは正式サポートされていないため、起動に時間がかかったり失敗したりすることがあります。確実に動かしたい場合は **B1 以上** を推奨します。
 
 ### 既存環境の例（本プロジェクトで使ったもの）
 
@@ -251,68 +253,6 @@ Write-Host "https://$URL"
 5. ノート名はクリックで編集可能（インラインリネーム）
 6. URL に `?note=<containerId>` が付くので、URL をシェアすると同じノートに参加できる
 7. **別のブラウザ／別シークレットウィンドウ** で同じ URL を開き、別の表示名で参加すると、リアルタイム同期とカーソル表示が確認できる
-
----
-
-## トラブルシューティング
-
-### ページが開かない / 503 が出る
-
-```pwsh
-# ログをストリーム
-az webapp log tail -g $RG -n $APP
-```
-
-よくある原因：
-- **F1 プラン**: 初回コンテナ pull が長い、または失敗する。B1 以上にアップグレード推奨
-- **イメージ pull 失敗**: `DOCKER_REGISTRY_SERVER_USERNAME/PASSWORD` が正しいか確認
-- **WEBSITES_PORT 不一致**: サーバーは 8080 で待受、App Service にも `WEBSITES_PORT=8080` を設定
-
-### 「接続失敗」と画面に表示される
-
-サーバー側の環境変数が未設定 or 誤り。次を確認：
-
-```pwsh
-az webapp config appsettings list -g $RG -n $APP -o table
-```
-
-`FLUID_TENANT_ID` / `FLUID_TENANT_KEY` / `FLUID_ENDPOINT` の 3 つが正しい値で設定されているか確認します。値を変更したら `az webapp restart` を忘れずに。
-
-### ノート一覧が他ユーザーと共有されない
-
-ノート一覧は **インデックスコンテナの ID** をサーバーメモリで持っており、App Service の再起動／スケールイン・アウトでリセットされます。学習目的のためこれは仕様です。
-本格運用するなら、この ID を Azure Storage / Cosmos DB などに永続化してください。
-
-### App Service Plan を B1 にアップグレードしたい
-
-```pwsh
-# 既存プラン名を取得
-$PLAN_ID = az webapp show -g $RG -n $APP --query appServicePlanId -o tsv
-# B1 にスケール
-az appservice plan update --ids $PLAN_ID --sku B1
-```
-
----
-
-## 更新版をデプロイする
-
-コードを変更した後の流れ：
-
-```pwsh
-cd 01_Fluid_Relay_rich_web_note
-
-# 新しいタグでビルド
-$NEW_TAG = "v2"
-az acr build --registry $ACR --image "fluid-note:$NEW_TAG" .
-
-# App Service の参照イメージを更新
-az webapp config container set -g $RG -n $APP `
-  --container-image-name "$ACR.azurecr.io/fluid-note:$NEW_TAG"
-
-az webapp restart -g $RG -n $APP
-```
-
-ブラウザのキャッシュが残ることがあるので、確認時は `Ctrl + Shift + R` でハードリロードしてください。
 
 ---
 
