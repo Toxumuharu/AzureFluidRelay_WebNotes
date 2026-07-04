@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Fluid Notes (Simple)</title>
+<style>
+  body { margin: 0; background: #f3f4f6; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2937; }
+  .wrap { max-width: 800px; margin: 24px auto; padding: 0 16px; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  .card { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.05); padding: 16px; }
+  #err { color: #b91c1c; white-space: pre-wrap; font-size: 12px; margin: 0 0 8px; }
+  #t { width: 100%; height: 70vh; box-sizing: border-box; border: 1px solid #d1d5db; border-radius: 6px; padding: 10px; font: 14px/1.5 ui-monospace, Consolas, monospace; resize: vertical; outline: none; }
+  #t:focus { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,.2); }
+</style>
+<div class="wrap">
+  <h1>Fluid Notes (Simple)</h1>
+  <div class="card">
+    <pre id="err"></pre>
+    <textarea id="t" disabled placeholder="ここに入力すると他のブラウザとリアルタイム同期されます"></textarea>
+  </div>
+</div>
+<script type="module" src="/bundle.js"></script>

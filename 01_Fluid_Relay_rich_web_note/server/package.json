@@ -1,0 +1,13 @@
+{
+  "name": "fluid-note-server",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@fluidframework/azure-service-utils": "^2.0.0",
+    "express": "^4.19.2"
+  }
+}
